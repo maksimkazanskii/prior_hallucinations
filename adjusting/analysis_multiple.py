@@ -6,9 +6,9 @@ import json
 
 def run_coverage_accuracy_sweep(base_path, N_values=None, L_values=None):
     if N_values is None:
-        N_values = list(range(10, 501, 10))
+        N_values = list(range(1, 31)) + list(range(40, 1000, 10))
     if L_values is None:
-        L_values = np.round(np.arange(1.0, 0, -0.005), 3)
+        L_values = np.round(np.arange(-0.2, 1.001, 0.005), 3)
 
     EMBEDDING_MODELS = {
         "mobilenet_v2": ("mobilenetv2_100", 1000, 224),
@@ -59,21 +59,15 @@ def run_coverage_accuracy_sweep(base_path, N_values=None, L_values=None):
 
             print("Precomputing neighbor counts...")
             neighbors_within_L = defaultdict(dict)
-
             for query_id in sim_df.index:
                 if query_id not in pred_df.index:
                     continue
-
-                sims = sim_df.loc[query_id].drop(labels=[query_id], errors="ignore").astype(float).abs().sort_values()
-                sims_values = sims.values
-                sims_len = len(sims_values)
-
-                ptr = 0
+                sims = sim_df.loc[query_id].drop(labels=[query_id], errors="ignore").astype(float)
+                #print(sims.values)
                 for L in L_values:
-                    while ptr < sims_len and sims_values[ptr] <= L:
-                        ptr += 1
-                    neighbors_within_L[query_id][L] = ptr
-
+                    count = np.sum(sims.values >= L)
+                    neighbors_within_L[query_id][L] = count
+                    #print(L,count)
             print("Finished precomputing.")
             print("Starting main loop...")
             results_written = False

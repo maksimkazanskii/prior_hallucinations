@@ -95,7 +95,7 @@ def process_model(model_key, model_name, emb_dim, img_size):
 
         result = collection.query(
             query_embeddings=[emb.tolist()],
-            n_results=500,
+            n_results=1000,
             include=["distances"]
         )
         distances = result["distances"][0]
