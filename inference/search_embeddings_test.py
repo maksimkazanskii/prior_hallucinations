@@ -33,8 +33,8 @@ with open("config/config.json", "r") as f:
 
 # Define directories
 base_dir = config['data_folder']
-DATASET_PATH = os.path.join(base_dir, "imageNetV2/split_data/val")  # <<== updated for flat folder
-CSV_SAVE_DIR = os.path.join(base_dir, "distances_test")
+DATASET_PATH = config['dataset_test_external']
+CSV_SAVE_DIR = config['distances_test_external']
 os.makedirs(CSV_SAVE_DIR, exist_ok=True)
 client = chromadb.HttpClient(host="localhost", port=8010)
 
@@ -63,10 +63,15 @@ class FlatImageDataset(Dataset):
 
     def __getitem__(self, idx):
         img_path = self.image_paths[idx]
-        image = Image.open(img_path).convert("RGB")
-        if self.transform:
-            image = self.transform(image)
-        return image, self.image_ids[idx]
+        try:
+            image = Image.open(img_path).convert("RGB")
+            if self.transform:
+                image = self.transform(image)
+            return image, self.image_ids[idx]
+        except (OSError, ValueError) as e:
+            # Skip corrupted image by recursively calling the next index
+            print(f" Skipping corrupted image: {img_path}")
+            return self.__getitem__((idx + 1) % len(self))
 
 def process_model(model_key, model_name, emb_dim, img_size):
     print(f"\n==> Processing model: {model_key}")
@@ -83,7 +88,7 @@ def process_model(model_key, model_name, emb_dim, img_size):
 
     collection = client.get_collection(name=full_collection_name)
 
-    print("🔍 Querying cosine neighbors...")
+    print(" Querying cosine neighbors...")
     all_similarities = []
     image_ids = []
 
@@ -109,7 +114,7 @@ def process_model(model_key, model_name, emb_dim, img_size):
 
     csv_path = os.path.join(CSV_SAVE_DIR, f"{model_key}_cosine_similarities.csv")
     df.to_csv(csv_path)
-    print(f"✅ Saved: {csv_path}")
+    print(f" Saved: {csv_path}")
 
 if __name__ == "__main__":
     for key, (model_name, dim, size) in MODELS.items():

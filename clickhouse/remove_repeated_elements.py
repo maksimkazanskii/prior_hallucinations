@@ -59,4 +59,4 @@ def remove_duplicates(collection_name):
 for name in MODEL_NAMES:
     collection_name = f"{COLLECTION_PREFIX}_{name}"
     num_deleted = remove_duplicates(collection_name)
-    print(f"✅ {collection_name}: {num_deleted} duplicates removed")
+    print(f" {collection_name}: {num_deleted} duplicates removed")

@@ -33,9 +33,10 @@ def main():
     # Load config
     with open("config/config.json", "r") as f:
         config = json.load(f)
-    base_dir = config['data_folder']
-    DATASET_PATH = os.path.join(base_dir, "imageNetV2/split_data/val")
-    OUTPUT_DIR = os.path.join(base_dir, "predictions_test/internal_test")
+    DATASET_PATH = config['dataset_test']
+    OUTPUT_DIR  = config['test_predictions']
+    #DATASET_PATH = os.path.join(base_dir, "imageNetV2/split_data/val")
+    #OUTPUT_DIR = os.path.join(base_dir, "predictions_test/internal_test")
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     # Set device
@@ -67,8 +68,9 @@ def main():
     label_to_paths = defaultdict(list)
     for path in all_image_paths:
         filename = os.path.basename(path)
+
         try:
-            label = int(filename.split("_")[0])
+            label = filename.split("_")[0]
             label_to_paths[label].append(path)
         except ValueError:
             print(f"Skipping file with unexpected name format: {filename}")
@@ -92,7 +94,7 @@ def main():
     for path in all_image_paths:
         filename = os.path.basename(path)
         try:
-            label = int(filename.split("_")[0])
+            label = filename.split("_")[0]
             corrected_samples.append((path, label))
             image_ids.append(os.path.splitext(filename)[0])
         except ValueError:

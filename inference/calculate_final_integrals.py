@@ -14,17 +14,17 @@ with open("config/config.json", "r") as f:
     config = json.load(f)
 
 BASE_DIR = config['data_folder']
-INPUT_DIR = os.path.join(BASE_DIR, "results_test/coverage_accuracy_best_N")
-OUTPUT_DIR = os.path.join(BASE_DIR, "results_test")
+INPUT_DIR = os.path.join(config["results_test_external"], "coverage_accuracy_best_N")
+OUTPUT_DIR = config["results_test_external"]
 PLOT_DIR = os.path.join(OUTPUT_DIR, "spline_plots")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(PLOT_DIR, exist_ok=True)
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "normalized_integrals_by_subset_variation.csv")
 
 # Load benchmark accuracies
-benchmark_path = os.path.join(BASE_DIR, "predictions/summary.csv")
+benchmark_path = os.path.join(config['predictions_test_external'], "test_prediction.csv")
 benchmark_df = pd.read_csv(benchmark_path)
-BENCHMARK_ACCURACY = dict(zip(benchmark_df['model_name'], benchmark_df['accuracy']))
+BENCHMARK_ACCURACY = dict(zip(benchmark_df['model_name'], benchmark_df['top1_accuracy']))
 
 EMBEDDING_MODELS = {
     "mobilenet_v2": "mobilenetv2_100",
@@ -49,7 +49,7 @@ for pred_model in PREDICTION_MODELS:
         file_path = os.path.join(INPUT_DIR, model_folder, "coverage_accuracy_best_N.csv")
 
         if not os.path.exists(file_path):
-            print(f"⚠️ File not found: {file_path}")
+            print(f" File not found: {file_path}")
             continue
 
         df = pd.read_csv(file_path)
@@ -90,7 +90,7 @@ for pred_model in PREDICTION_MODELS:
                     x_unique = np.concatenate([x_unique, extrap_x])
                     y_unique = np.concatenate([y_unique, extrap_y])
                 except Exception as e:
-                    print(f"⚠️ Extrapolation failed ({pred_model} | {emb_key} | {subset}): {e}")
+                    print(f" Extrapolation failed ({pred_model} | {emb_key} | {subset}): {e}")
                     continue
 
             try:
@@ -124,7 +124,7 @@ for pred_model in PREDICTION_MODELS:
                 plt.close()
 
             except Exception as e:
-                print(f"❌ Error fitting spline ({pred_model} | {emb_key} | {subset}): {e}")
+                print(f" Error fitting spline ({pred_model} | {emb_key} | {subset}): {e}")
                 continue
 
         if len(subset_norms) >= 2:
@@ -146,5 +146,5 @@ for pred_model in PREDICTION_MODELS:
 
 df_summary = pd.DataFrame(summary)
 df_summary.to_csv(OUTPUT_FILE, index=False)
-print(f"✅ Saved to: {OUTPUT_FILE}")
-print(f"📊 Plots saved to: {PLOT_DIR}")
+print(f" Saved to: {OUTPUT_FILE}")
+print(f" Plots saved to: {PLOT_DIR}")

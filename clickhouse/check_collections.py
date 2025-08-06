@@ -25,13 +25,13 @@ def count_collection_ids_by_chunks(collection, chunk_size=10000):
             total += count
             offset += chunk_size
         except Exception as e:
-            print(f"⚠️ Error during paged query at offset {offset}: {e}")
+            print(f" Error during paged query at offset {offset}: {e}")
             break
     return total
 
 # --- Connect to Chroma HTTP server (ClickHouse backend) ---
 client = chromadb.HttpClient(host="localhost", port=8010)
-print("✅ Connected to Chroma HTTP server (ClickHouse backend)")
+print(" Connected to Chroma HTTP server (ClickHouse backend)")
 
 print("📂 Available collections:")
 for coll in client.list_collections():
@@ -43,6 +43,6 @@ for model_name in MODEL_NAMES:
     try:
         collection = client.get_or_create_collection(name=collection_name)
         count = count_collection_ids_by_chunks(collection)
-        print(f"📊 Collection '{collection_name}': {count} records")
+        print(f" Collection '{collection_name}': {count} records")
     except Exception as e:
-        print(f"⚠️ Error accessing collection '{collection_name}': {e}")
+        print(f" Error accessing collection '{collection_name}': {e}")

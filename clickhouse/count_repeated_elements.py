@@ -23,7 +23,7 @@ def count_duplicates(collection_name):
     offset = 0
     duplicate_ids = []
 
-    print(f"🔍 Checking: {collection_name}")
+    print(f" Checking: {collection_name}")
     while True:
         results = collection.get(
             limit=BATCH_SIZE,
@@ -44,7 +44,7 @@ def count_duplicates(collection_name):
                 seen_hashes.add(emb_hash)
 
         offset += BATCH_SIZE
-        tqdm.write(f"📦 {collection_name} — processed {offset} entries, duplicates so far: {len(duplicate_ids)}")
+        tqdm.write(f"  {collection_name} — processed {offset} entries, duplicates so far: {len(duplicate_ids)}")
 
     return duplicate_ids
 
@@ -52,4 +52,4 @@ def count_duplicates(collection_name):
 for name in MODEL_NAMES:
     collection_name = f"{COLLECTION_PREFIX}_{name}"
     duplicate_ids = count_duplicates(collection_name)
-    print(f"⚠️ {collection_name}: {len(duplicate_ids)} duplicate entries would be deleted")
+    print(f" {collection_name}: {len(duplicate_ids)} duplicate entries would be deleted")

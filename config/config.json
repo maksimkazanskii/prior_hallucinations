@@ -1,3 +1,17 @@
 {
-  "data_folder":"/Users/maksimkazanskii2/Desktop/priora_data"
+  "dataset_test_external":"/Users/maksimkazanskii2/Desktop/priora_data/objectNet/images_resized",
+
+  "objectnet_to_imagenet": "/Users/maksimkazanskii2/Desktop/priora_data/objectNet/classes/mappings/folder_to_objectnet_label.json",
+  "class_dir_imagenet": "/Users/maksimkazanskii2/Desktop/priora_data/objectNet/classes/mappings/imagenet_labels.json",
+  "image_id_whitelist": "/Users/maksimkazanskii2/Desktop/priora_data/predictions_test/external_data/clean_ids.csv",
+  "input_results_test": "/Users/maksimkazanskii2/Desktop/priora_data/results_test_external/coverage_accuracy_best_N",
+
+  "results_test_internal": "/Users/maksimkazanskii2/Desktop/priora_data/results_test_internal/",
+  "results_test_external": "/Users/maksimkazanskii2/Desktop/priora_data/results_test_external/",
+  "results_train": "/Users/maksimkazanskii2/Desktop/priora_data/results",
+  "data_folder":"/Users/maksimkazanskii2/Desktop/priora_data",
+  "predictions_test_internal": "/Users/maksimkazanskii2/Desktop/priora_data/predictions_test/internal",
+  "predictions_test_external": "/Users/maksimkazanskii2/Desktop/priora_data/predictions_test/external_data",
+  "distances_test_external": "/Users/maksimkazanskii2/Desktop/priora_data/distances_test/external",
+  "distances_test_internal": "/Users/maksimkazanskii2/Desktop/priora_data/distances_test/internal"
 }

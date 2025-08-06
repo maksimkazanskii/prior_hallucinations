@@ -79,4 +79,4 @@ for model_name, (timm_id, _, input_size) in MODELS.items():
             print(results["ids"][0])  # You can also print distances or metadatas
 
         except Exception as e:
-            print(f"⚠️ Error processing {image_name} with model {model_name}: {e}")
+            print(f" Error processing {image_name} with model {model_name}: {e}")

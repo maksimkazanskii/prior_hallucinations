@@ -4,7 +4,7 @@ import os
 from collections import defaultdict
 import json
 
-def run_coverage_accuracy_best_N(base_path):
+def run_coverage_accuracy_best_N(config):
     L_values = np.round(np.arange(-0.2, 1.001, 0.005), 3)
 
     EMBEDDING_MODELS = {
@@ -26,7 +26,9 @@ def run_coverage_accuracy_best_N(base_path):
     ]
 
     # Load best N per model/embedding from integrals table
-    integrals_path = os.path.join(base_path, "results/integrals/integrals_by_model_and_embedding.csv")
+    integrals_path = os.path.join(config['results_train'],"integrals/integrals_by_model_and_embedding.csv")
+    prediction_test_folder = config['prediction_test_external']
+    distances_folder = config['distances_test_external']
     df = pd.read_csv(integrals_path)
     df = df.dropna(subset=['normalized_adjusted', 'N'])
     df['N'] = df['N'].astype(int)
@@ -40,12 +42,10 @@ def run_coverage_accuracy_best_N(base_path):
             key = (PREDICTION_MODEL_NAME, EMBEDDING_MODEL_NAME)
             if key not in best_N_lookup:
                 continue
-
             best_N = best_N_lookup[key]
             print(f"\n== Processing {PREDICTION_MODEL_NAME} with {EMBEDDING_MODEL_NAME}, best N = {best_N} ==")
-
-            predictions_path = f"{base_path}/predictions_test/internal_test/{PREDICTION_MODEL_NAME}.csv"
-            similarity_path = f"{base_path}/distances_test/{EMBEDDING_MODEL_NAME}_cosine_similarities.csv"
+            predictions_path = os.path.join(prediction_test_folder,PREDICTION_MODEL_NAME +".csv")
+            similarity_path = os.path.join(distances_folder,EMBEDDING_MODEL_NAME + "_cosine_similarities.csv")
 
             try:
                 print("Loading data...")
@@ -61,7 +61,7 @@ def run_coverage_accuracy_best_N(base_path):
                 print(f"Failed to load data for {PREDICTION_MODEL_NAME} and {EMBEDDING_MODEL_NAME}: {e}")
                 continue
 
-            output_dir = f"{base_path}/results_test/coverage_accuracy_best_N/{PREDICTION_MODEL_NAME}__{EMBEDDING_MODEL_NAME}"
+            output_dir = os.path.join(config['results_test_external'], "coverage_accuracy_best_N",PREDICTION_MODEL_NAME+"__"+EMBEDDING_MODEL_NAME)
             os.makedirs(output_dir, exist_ok=True)
             output_path = f"{output_dir}/coverage_accuracy_best_N.csv"
             if os.path.exists(output_path):
@@ -127,6 +127,4 @@ def run_coverage_accuracy_best_N(base_path):
 if __name__ == '__main__':
     with open("config/config.json", "r") as f:
         config = json.load(f)
-
-    base_dir = config['data_folder']
-    run_coverage_accuracy_best_N(base_dir)
+    run_coverage_accuracy_best_N(config)

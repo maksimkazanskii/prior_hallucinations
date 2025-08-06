@@ -81,7 +81,7 @@ def load_model(timm_id):
 
 models = {name: load_model(timm_id) for name, (timm_id, _, _) in MODELS.items()}
 
-print("🌐 Connecting to dataset ...")
+print(" Connecting to dataset ...")
 dataset = load_dataset("evanarlian/imagenet_1k_resized_256", split="train", streaming=True)
 stream = islice(dataset, max_resume_index + 10, None)
 
@@ -99,7 +99,7 @@ for i, row in enumerate(tqdm(stream, desc=f"Processing from {max_resume_index}")
         current_hash = image_hash(transform_tensor)
 
         if current_hash == last_image_hash:
-            tqdm.write(f"⏸️  Repeated image detected at index {i}. Pausing for 60 seconds...")
+            tqdm.write(f"  Repeated image detected at index {i}. Pausing for 60 seconds...")
             time.sleep(60)
             continue
 
@@ -131,10 +131,10 @@ for i, row in enumerate(tqdm(stream, desc=f"Processing from {max_resume_index}")
                 get_collection(name).add(**buf)
                 batch_buffers[name] = {"ids": [], "embeddings": [], "metadatas": []}
 
-        tqdm.write(f"✅ Finished image {i} for all models")
+        tqdm.write(f" Finished image {i} for all models")
 
     except Exception as e:
-        tqdm.write(f"⚠️ Error at image {i}: {e}")
+        tqdm.write(f" Error at image {i}: {e}")
 
     if IMAGE_LIMIT and i >= IMAGE_LIMIT:
         break
@@ -144,4 +144,4 @@ for name, buf in batch_buffers.items():
     if buf["ids"]:
         get_collection(name).add(**buf)
 
-print("\n✅ All embeddings saved to ClickHouse-backed ChromaDB.")
+print("\n All embeddings saved to ClickHouse-backed ChromaDB.")

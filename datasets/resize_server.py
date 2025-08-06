@@ -22,16 +22,21 @@ for class_name in os.listdir(input_folder):
             continue
 
         try:
+            # Construct the new filename
+            name, _ = os.path.splitext(filename)
+            new_filename = f"{class_name}__{name}.png"
+            output_path = os.path.join(output_folder, new_filename)
+
+            # Skip if already exists
+            if os.path.exists(output_path):
+                print(f"Skipped (already exists): {new_filename}")
+                continue
+
             with Image.open(input_path) as img:
                 img = img.convert("RGB")
                 img_resized = img.resize(target_size, Image.BILINEAR)
-
-                # Construct the new filename
-                name, _ = os.path.splitext(filename)
-                new_filename = f"{class_name}__{name}.png"
-                output_path = os.path.join(output_folder, new_filename)
-
                 img_resized.save(output_path)
                 print(f"Saved: {new_filename}")
         except Exception as e:
             print(f"Skipped {input_path} due to error: {e}")
+
