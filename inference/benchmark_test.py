@@ -1,5 +1,4 @@
 import os
-import json
 import torch
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms, models
@@ -11,6 +10,8 @@ import timm
 import pandas as pd
 import random
 from collections import defaultdict
+from config.config import DATASET_TEST_EXTERNAL, PREDICTIONS_TEST_INTERNAL
+from pathlib import Path
 
 class FilenameLabelDataset(Dataset):
     def __init__(self, samples, subset_dict, transform=None):
@@ -30,14 +31,12 @@ class FilenameLabelDataset(Dataset):
         return image, label, subset
 
 def main():
-    # Load config
-    with open("config/config.json", "r") as f:
-        config = json.load(f)
-    DATASET_PATH = config['dataset_test']
-    OUTPUT_DIR  = config['test_predictions']
-    #DATASET_PATH = os.path.join(base_dir, "imageNetV2/split_data/val")
-    #OUTPUT_DIR = os.path.join(base_dir, "predictions_test/internal_test")
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+    DATASET_PATH = DATASET_TEST_EXTERNAL
+    OUTPUT_DIR = PREDICTIONS_TEST_INTERNAL
+
+    # make sure the directory exists
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # Set device
     device = (
