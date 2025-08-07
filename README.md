@@ -97,15 +97,14 @@ chroma run --path /absolute/path/to/db --port 8010
 
 Scripts under `clickhouse`:
 
-`\utils\`
-- `check_collections.py` – Check all collections and count the number of records in each.  
-- `count_repeated_elements.py` – Count repeated embeddings in each collection.  
-- `count_unique_embs.py` – Count unique embeddings in each collection.  
-- `test_choose.py` – Test searching the collections.  
-- `test_hgs.py` – Check how hypergraph search (HGS) retrieves images one-by-one.
-
-`process_embeddings.py` – Process embeddings for each image (for each classification model) and store vectors in ChromaDB.
-
+| Script                           | Purpose                                                                                                              |
+|----------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| `utils/check_collections.py`     | Check all collections and count the number of records in each.                                                       |
+| `utils/count_repeated_elements.py` | Count repeated embeddings in each collection.                                                                        |
+| `utils/count_unique_embs.py`     | Count unique embeddings in each collection.                                                                           |
+| `utils/test_choose.py`           | Test searching the collections.                                                                                       |
+| `utils/test_hgs.py`              | Check how hypergraph search (HGS) retrieves images one-by-one.                                                        |
+| `process_embeddings.py`          | Process embeddings for each image (for each classification model) and store vectors in ChromaDB.                     |
 Run any via:
 ```bash
 python3 clickhouse/utils/<script_name>.py
@@ -114,14 +113,16 @@ python3 clickhouse/utils/<script_name>.py
 ---
 
 ## Training (Adjusting)
-- `adjusting/analysis.py` - analysis the pair (classifiaction model and embeddings model), stores the values of N, L (the number of neighbors withing the L distance)
-- `adjusting/analysis_multiple.py` - analysis the pair (classifiaction model and embeddings model), stores the values of N, L (the number of neighbors withing the L distance)
-- `benchmark_performance.py` - for each image in the train, calculates the predicted labels and calculates the benchmark accuracy.
-- `find_best_integral.py`  - analyzes the results of the analysis. Integrates the area under the Confidence Curve and finds the best N for the highest Normalized Confidence Gain.
-- `store_best_N.py` - filters the main csv and stores only the data for best N (corresponding to highest Normalized Confidence Gain)
-- `search_embeddings.py` - search the 1000 neighbors (from the Base Image Set - ImageNet-1K) close to the each train image embeddings. 
-- `plot_integrals.py` - plot the Normalized adjusted integrals for model pairs for different N
-- `plot_analylis_single.py` -  plot  the NOrmalized Confident Gain and the Confidence curves
+| Script                           | Purpose                                                                                                             |
+|----------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| `adjusting/analysis.py`          | Analyzes a pair (classification model + embeddings model), storing values of N and L (number of neighbors within L) |
+| `adjusting/analysis_multiple.py` | Same as above but handles multiple model pairs, storing values of N and L                                           |
+| `benchmark_performance.py`       | For each image in the training set, computes predicted labels and reports benchmark accuracy                       |
+| `find_best_integral.py`          | Processes analysis results, integrates area under the Confidence Curve, and finds the N that maximizes Normalized Confidence Gain |
+| `store_best_N.py`                | Filters the main CSV to keep only rows for the best N (highest Normalized Confidence Gain)                          |
+| `search_embeddings.py`           | Searches for the 1,000 nearest neighbors (from the ImageNet-1K base set) for each training image embedding         |
+| `plot_integrals.py`              | Plots Normalized adjusted integrals for different model pairs across various N                                      |
+| `plot_analysis_single.py`        | Plots the Normalized Confidence Gain and the Confidence Curves for a single model pair                             |
 
 ## Dataset Preparation
 
@@ -145,24 +146,25 @@ python3 -m inference.benchmark_test
 ```
 
 ### Files
-
-- `benchmark_test.py` – Calculate predictions for each image in the internal test set, split into three subsets, and save results to CSV.  
-- `benchmark_test_external.py` – Same as above for the external test set.  
-- `calculate_baseline.py` – Calculate the accuracy of models on each subset.  
-- `calculate_final_integrals.py` – Calculate the Normalized Confidence Gain for each subset and model/embedding ensemble.  
-- `final_inference_combination.py` – Calculate mean accuracy and coverage for the best N model–embedding pairs (determined on training data).  
-- `plot_combination_confidence_curves.py` – Plot confidence curves for each model with embedding ensembles.  
-- `search_embeddings_test.py` – (Add description as needed.)
-
+| Script                                    | Purpose                                                                                                                      |
+|-------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| `benchmark_test.py`                       | Calculate predictions for each image in the internal test set, split into three subsets, and save results to CSV.           |
+| `benchmark_test_external.py`              | Same as above for the external test set.                                                                                     |
+| `calculate_baseline.py`                   | Calculate the accuracy of models on each subset.                                                                             |
+| `calculate_final_integrals.py`            | Calculate the Normalized Confidence Gain for each subset and model/embedding ensemble.                                       |
+| `final_inference_combination.py`          | Calculate mean accuracy and coverage for the best N model–embedding pairs (determined on training data).                      |
+| `plot_combination_confidence_curves.py`   | Plot confidence curves for each model with embedding ensembles.                                                              |
+| `search_embeddings_test.py`               | (Add description as needed.)           
 ---
 
 ## Utility Scripts
 
 Under `utils/`:
 
-- `count_rows.py` – Calculate the number of rows in a CSV file (filename hardcoded in the script).  
-- `get_class_names.py` – Get ImageNet-1K class names from the dataset.
-
+| Script               | Purpose                                                                                          |
+|----------------------|--------------------------------------------------------------------------------------------------|
+| `count_rows.py`      | Calculate the number of rows in a CSV file (filename hardcoded in the script).                  |
+| `get_class_names.py` | Get ImageNet-1K class names from the dataset.           
 Run:
 ```bash
 python3 utils/count_rows.py
