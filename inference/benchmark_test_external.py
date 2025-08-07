@@ -12,6 +12,8 @@ import pandas as pd
 import random
 from collections import defaultdict
 
+from config.config import DATASET_TEST_EXTERNAL,PREDICTIONS_TEST_EXTERNAL, CLASS_DIR_IMAGENET,OBJECTNET_TO_IMAGENET
+
 def normalize_label(s):
     return s.strip().replace("_", " ").lower()
 
@@ -33,14 +35,9 @@ class FilenameLabelDataset(Dataset):
         return image, label, subset, os.path.splitext(os.path.basename(path))[0]
 
 def main():
-    with open("config/config.json", "r") as f:
-        config = json.load(f)
 
-    DATASET_PATH = config['dataset_test_external']
-    OUTPUT_DIR = config['test_predictions']
-    CLASS_DIR_IMAGENET = config['class_dir_imagenet']
-    OBJECTNET_TO_IMAGENET = config['objectnet_to_imagenet']
-
+    DATASET_PATH = DATASET_TEST_EXTERNAL
+    OUTPUT_DIR = PREDICTIONS_TEST_EXTERNAL
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     with open(CLASS_DIR_IMAGENET, "r") as f:

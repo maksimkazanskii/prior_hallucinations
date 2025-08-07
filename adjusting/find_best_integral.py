@@ -7,17 +7,15 @@ from scipy.integrate import quad
 
 import matplotlib.pyplot as plt
 
+from config.config import PREDICTIONS_TRAIN
+
 # ===========================
 # Step 1: Setup
 # ===========================
 
-# Load config
-with open("config/config.json", "r") as f:
-    config = json.load(f)
-base_dir = config['data_folder']
 
 # Load benchmark accuracies from CSV
-benchmark_path = os.path.join(base_dir, "predictions/summary.csv")
+benchmark_path = os.path.join(PREDICTIONS_TRAIN,"summary.csv")
 benchmark_df = pd.read_csv(benchmark_path)
 BENCHMARK_ACCURACY = dict(zip(benchmark_df['model_name'], benchmark_df['accuracy']))
 

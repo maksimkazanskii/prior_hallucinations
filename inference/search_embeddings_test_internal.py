@@ -9,7 +9,7 @@ from torchvision import transforms
 from torch.utils.data import DataLoader, Dataset
 import timm
 import chromadb
-
+from config.config import BASE_DIR, DATASET_TEST_INTERNAL, DISTANCES_TEST_INTERNAL
 # === CONFIGURATION ===
 
 COLLECTION_PREFIX = "imagenet_emb_cosine"
@@ -28,13 +28,12 @@ DEVICE = (
     else torch.device("cpu")
 )
 
-with open("config/config.json", "r") as f:
-    config = json.load(f)
+
 
 # Define directories
-base_dir = config['data_folder']
-DATASET_PATH = config['dataset_test_external']
-CSV_SAVE_DIR = config['distances_test_external']
+base_dir = BASE_DIR
+DATASET_PATH = DATASET_TEST_INTERNAL
+CSV_SAVE_DIR = DISTANCES_TEST_INTERNAL
 os.makedirs(CSV_SAVE_DIR, exist_ok=True)
 client = chromadb.HttpClient(host="localhost", port=8010)
 

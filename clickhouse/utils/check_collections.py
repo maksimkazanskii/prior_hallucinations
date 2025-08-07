@@ -1,7 +1,6 @@
 import chromadb
-
+from config.config import COLLECTION_PREFIX
 # --- Configuration ---
-COLLECTION_PREFIX = "imagenet_emb_cosine"
 
 MODELS = {
     "dinov1_s": ("vit_small_patch16_224_dino", 384, 224),

@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 import os
 from collections import defaultdict
-import json
+from config.config import BASE_DIR
 
 PREDICTION_MODELS = [
     "resnet50",
@@ -158,7 +158,5 @@ def run_modelwise_confident_combination(base_path):
     results_df.to_csv(os.path.join(base_path, "results_test_external/combination_external_test/final_modelwise_coverage_accuracy_results.csv"), index=False)
     print(f"\nResults saved to {os.path.join(base_path, 'final_modelwise_coverage_accuracy_results.csv')}")
 if __name__ == '__main__':
-    with open("config/config.json", "r") as f:
-        config = json.load(f)
-    base_dir = config['data_folder']
+    base_dir = BASE_DIR
     run_modelwise_confident_combination(base_dir)

@@ -1,9 +1,8 @@
 import hashlib
 from chromadb import HttpClient
 from tqdm import tqdm
-
+from config.config import COLLECTION_PREFIX
 # --- CONFIG ---
-COLLECTION_PREFIX = "imagenet_emb_cosine"
 MODEL_NAMES = ["dinov1_s", "dinov1_b", "dinov1_b8", "dinov2_s", "dinov2_b", "mobilenet_v2"]
 BATCH_SIZE = 10_000
 

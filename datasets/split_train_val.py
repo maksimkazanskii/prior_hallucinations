@@ -3,15 +3,15 @@ import shutil
 import random
 from tqdm import tqdm
 import json
-
+from config.config import IMAGENET_DIR
 # Load config
 with open("config/config.json", "r") as f:
     config = json.load(f)
 
 # Define directories
-base_dir = config['data_folder']
-source_dir = os.path.join(base_dir, "imageNetV2/imagenetv2-matched-frequency-format-val")
-output_dir = os.path.join(base_dir, "imageNetV2/split_data")
+image_net_dir = IMAGENET_DIR
+source_dir = os.path.join(image_net_dir, "/imagenetv2-matched-frequency-format-val")
+output_dir = os.path.join(image_net_dir, "/split_data")
 train_dir = os.path.join(output_dir, "train")
 val_dir = os.path.join(output_dir, "val")
 

@@ -10,11 +10,10 @@ import warnings
 import numpy as np
 import hashlib
 import time
-
+from config.config import COLLECTION_PREFIX
 warnings.filterwarnings("ignore", message="Mapping deprecated model name")
 
 # --- CONFIGURATION ---
-COLLECTION_PREFIX = "imagenet_emb_cosine"
 IMAGE_LIMIT = None  # Set to e.g. 1000 for testing
 DEVICE = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 BATCH_SIZE = 50

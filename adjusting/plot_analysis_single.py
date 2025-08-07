@@ -2,7 +2,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import os
 import json
-
+from config.config import RESULTS_TRAIN, PREDICTIONS_TRAIN
 
 def load_coverage_data(model, embedding, base_path):
     file_path = os.path.join(base_path, f"{model}__{embedding}", "coverage_accuracy_sweep.csv")
@@ -129,9 +129,9 @@ model = "resnet101"
 embedding = "dinov2_b"
 
 # === Paths ===
-coverage_dir = os.path.join(base_dir, "results", "coverage_accuracy")
-summary_file = os.path.join(base_dir, "predictions", "summary.csv")
-image_dir = os.path.join(base_dir, "results", "images")
+coverage_dir = os.path.join(RESULTS_TRAIN, "coverage_accuracy")
+summary_file = os.path.join(PREDICTIONS_TRAIN, "summary.csv")
+image_dir = os.path.join(RESULTS_TRAIN, "images")
 
 # === Load data ===
 df = load_coverage_data(model, embedding, coverage_dir)

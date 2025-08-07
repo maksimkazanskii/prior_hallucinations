@@ -6,7 +6,7 @@ import timm
 import chromadb
 import numpy as np
 from tqdm import tqdm
-
+from config.config import COLLECTION_PREFIX
 # --- CONFIGURATION ---
 TOP_K = 100
 NUM_IMAGES = 5  # Number of synthetic test images
@@ -23,7 +23,7 @@ MODELS = {
 }
 
 # --- CHROMA CONNECTION ---
-COLLECTION_PREFIX = "imagenet_emb_cosine"
+
 client = chromadb.HttpClient(host="localhost", port=8010)
 
 # --- TRANSFORM ---

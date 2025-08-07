@@ -3,7 +3,7 @@ import numpy as np
 import os
 from collections import defaultdict
 import json
-
+from config.config import BASE_DIR
 def run_coverage_accuracy_sweep(base_path, N_values=None, L_values=None):
     if N_values is None:
         N_values = list(range(10, 501, 10))
@@ -119,7 +119,5 @@ def run_coverage_accuracy_sweep(base_path, N_values=None, L_values=None):
 
 # === Entry point ===
 if __name__ == '__main__':
-    with open("config/config.json", "r") as f:
-        config = json.load(f)
-    base_dir = config['data_folder']
+    base_dir = BASE_DIR
     run_coverage_accuracy_sweep(base_dir)

@@ -5,24 +5,22 @@ import numpy as np
 from scipy.interpolate import UnivariateSpline
 from scipy.integrate import quad
 import matplotlib.pyplot as plt
-
+from config.config import BASE_DIR ,RESULTS_TEST_EXTERNAL, PREDICTIONS_TEST_EXTERNAL
 # ============================
 # Configuration
 # ============================
 
-with open("config/config.json", "r") as f:
-    config = json.load(f)
 
-BASE_DIR = config['data_folder']
-INPUT_DIR = os.path.join(config["results_test_external"], "coverage_accuracy_best_N")
-OUTPUT_DIR = config["results_test_external"]
+BASE_DIR = BASE_DIR
+INPUT_DIR = os.path.join(RESULTS_TEST_EXTERNAL, "coverage_accuracy_best_N")
+OUTPUT_DIR = RESULTS_TEST_EXTERNAL
 PLOT_DIR = os.path.join(OUTPUT_DIR, "spline_plots")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(PLOT_DIR, exist_ok=True)
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "normalized_integrals_by_subset_variation.csv")
 
 # Load benchmark accuracies
-benchmark_path = os.path.join(config['predictions_test_external'], "test_prediction.csv")
+benchmark_path = os.path.join(PREDICTIONS_TEST_EXTERNAL, "test_prediction.csv")
 benchmark_df = pd.read_csv(benchmark_path)
 BENCHMARK_ACCURACY = dict(zip(benchmark_df['model_name'], benchmark_df['top1_accuracy']))
 

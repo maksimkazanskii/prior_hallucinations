@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 from matplotlib.lines import Line2D
 import matplotlib.cm as cm
-
+from config.config import RESULTS_TEST_EXTERNAL
 # === Set matplotlib font sizes globally ===
 plt.rcParams.update({
     'axes.titlesize': 16,
@@ -18,13 +18,11 @@ plt.rcParams.update({
 })
 
 # === Load config ===
-with open("config/config.json", "r") as f:
-    config = json.load(f)
 
 
 # === Define paths ===
-csv_path = os.path.join(config['results_test_external'], "combination_external_test", "final_modelwise_coverage_accuracy_results.csv")
-output_dir = os.path.join(config['results_test_external'], "plot_combinations_rectangles_colored")
+csv_path = os.path.join(RESULTS_TEST_EXTERNAL, "combination_external_test", "final_modelwise_coverage_accuracy_results.csv")
+output_dir = os.path.join(RESULTS_TEST_EXTERNAL, "plot_combinations_rectangles_colored")
 os.makedirs(output_dir, exist_ok=True)
 
 # === Load CSV with delimiter auto-detection ===

@@ -15,6 +15,9 @@ import pandas as pd
 import torch.nn.functional as F
 from PIL import Image
 
+from config.config import PREDICTIONS_TEST_INTERNAL, IMAGENET_DIR
+
+
 class FilenameLabelDataset(Dataset):
     def __init__(self, samples, transform=None):
         self.samples = samples  # List of (path, label)
@@ -35,8 +38,8 @@ def main():
     with open("config/config.json", "r") as f:
         config = json.load(f)
     base_dir = config['data_folder']
-    DATASET_PATH = os.path.join(base_dir, "imageNetV2/split_data/train")
-    OUTPUT_DIR = os.path.join(base_dir, "predictions")
+    DATASET_PATH = os.path.join(IMAGENET_DIR,"split_data/train")
+    OUTPUT_DIR = PREDICTIONS_TEST_INTERNAL
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     # Set device

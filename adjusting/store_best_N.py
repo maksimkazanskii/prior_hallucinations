@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import os
 import json
+from config.config import BASE_DIR
 def run_coverage_accuracy_best_N(base_path):
     # Load original integrals table
     integrals_path = os.path.join(base_path, "results/integrals/integrals_by_model_and_embedding.csv")
@@ -23,7 +24,5 @@ def run_coverage_accuracy_best_N(base_path):
 
 
 if __name__ == "__main__":
-    with open("config/config.json", "r") as f:
-        config = json.load(f)
-    base_dir = config['data_folder']
+    base_dir = BASE_DIR
     run_coverage_accuracy_best_N(base_dir)

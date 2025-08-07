@@ -1,8 +1,9 @@
 import pandas as pd
 import os
+from config.config import PREDICTIONS_TEST_INTERNAL
 
 # Path to folder with model CSV files
-input_folder = "/Users/maksimkazanskii2/Desktop/priora_data/predictions_test/internal_test"
+input_folder = PREDICTIONS_TEST_INTERNAL
 output_file = os.path.join(input_folder, "model_subset_accuracy_mean_std.csv")
 
 model_names = [

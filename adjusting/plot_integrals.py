@@ -5,7 +5,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib import cm
 import numpy as np
-
+from config.config import RESULTS_TRAIN
 # Matplotlib settings
 plt.rcParams.update({
     'axes.titlesize': 26,
@@ -16,14 +16,9 @@ plt.rcParams.update({
     'figure.titlesize': 26,
 })
 
-# Load config
-with open("config/config.json", "r") as f:
-    config = json.load(f)
-base_dir = config['data_folder']
-
 # Define paths
-csv_path = os.path.join(base_dir, "results", "integrals", "integrals_by_model_and_embedding.csv")
-output_dir = os.path.join(base_dir, "results", "images")
+csv_path = os.path.join(RESULTS_TRAIN, "integrals", "integrals_by_model_and_embedding.csv")
+output_dir = os.path.join(RESULTS_TRAIN, "images")
 os.makedirs(output_dir, exist_ok=True)
 
 # Auto-detect delimiter and load CSV
