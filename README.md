@@ -1,5 +1,4 @@
-# Prior distribution & Model Confidence
-
+# Prior Distribution & Model Confidence
 
 ---
 
@@ -8,17 +7,18 @@
 1. [Overview](#overview)  
 2. [Models](#models)  
    - [Classification Models](#classification-models)  
-   - [Embedding Models](#embedding-models)  
-3. [Quickstart](#quickstart)  
+   - [Embedding Models](#embedding-models)
+4. [Quickstart + Orchestrators]
 4. [ClickHouse + ChromaDB](#clickhouse--chromadb)  
-5. [Embedding Storing (ClickHouse + Chroma)](#embedding-storing-clickhouse--chroma)  
+5. [Embedding Storage (ClickHouse + Chroma)](#embedding-storage-clickhouse--chroma)  
 6. [Dataset Preparation](#dataset-preparation)  
-7. [Adjusing (Training)](#adjusting-scripts)
+
+7. [Adjusting (Training)](#adjusting-training)  
 8. [Inference & Benchmarking](#inference--benchmarking)  
 9. [Utility Scripts](#utility-scripts)  
-10. [Config](#config-scripts)
+10. [Config](#config)  
 11. [Project Structure](#project-structure)  
-12. [License](#license--acknowledgements)  
+12. [License & Acknowledgements](#license--acknowledgements)  
 
 ---
 
@@ -59,7 +59,7 @@ This repository provides:
 
 1. **Clone the repository**  
    ```bash
-   git clone https://github.com/your-org/your-repo.git
+   git clone https://github.com/maksimkazanskii/prior_hallucinations
    cd your-repo
    ```
 
@@ -72,39 +72,73 @@ This repository provides:
 3. **Install dependencies**  
    ```bash
    pip install -r requirements.txt
-   pip install chromadb clickhouse-connect
    ```
 
+4. **(Optional) Run a quick test** to verify the setup:  
+   ```bash
+   python3 utils/count_rows.py
+   ```
+
+## Config
+
+Under `config/`:
+- `config.py` – Contains folder names, `base_dir`, and other relative paths.  
+
 ---
+
+## Orchestrators
+
+The **orchestrators** serve as high-level entry points for the main processing stages of the project.  
+They wrap and coordinate multiple scripts from different modules, allowing you to run the core workflows with a single command.
+
+All orchestrators are located in the `orchestrator/` directory.
+
+**Usage example:**
+```bash
+python3 orchestrator/process_embeddings.py
+```
+
+| Script                               | Purpose                                                                                                                       |
+|--------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| `orchestrator/process_embeddings.py` | Generates and stores embeddings for the **original training dataset** using the selected classification–embedding model pairs. See the [ClickHouse + ChromaDB](#clickhouse--chromadb) section for storage details. |
+| `orchestrator/train.py`              | Runs the training/adjustment pipeline to determine the optimal value of **N** that maximizes *Normalized Confidence Gain*. See the [Adjusting (Training)](#adjusting-training) section for details. |
+| `orchestrator/test.py`               | Executes the inference and evaluation pipeline, calculating performance metrics on the test set. See the Inference & Benchmarking section for details. |
+
 
 ## ClickHouse + ChromaDB
 
 ### Installing ChromaDB
-
 ```bash
 pip install chromadb
 ```
 
 ### Running the ChromaDB Server
-
 ```bash
 chroma run --path /absolute/path/to/db --port 8010
 ```
 
+**Example: Connecting from Python**
+```python
+import chromadb
+client = chromadb.HttpClient(host="localhost", port=8010)
+print(client.list_collections())
+```
+
 ---
 
-## Embedding Storing (ClickHouse + Chroma)
+## Embedding Storage (ClickHouse + Chroma)
 
 Scripts under `clickhouse`:
 
-| Script                           | Purpose                                                                                                              |
-|----------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| `utils/check_collections.py`     | Check all collections and count the number of records in each.                                                       |
-| `utils/count_repeated_elements.py` | Count repeated embeddings in each collection.                                                                        |
-| `utils/count_unique_embs.py`     | Count unique embeddings in each collection.                                                                           |
-| `utils/test_choose.py`           | Test searching the collections.                                                                                       |
-| `utils/test_hgs.py`              | Check how hypergraph search (HGS) retrieves images one-by-one.                                                        |
-| `process_embeddings.py`          | Process embeddings for each image (for each classification model) and store vectors in ChromaDB.                     |
+| Script                               | Purpose                                                                                                               |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `utils/check_collections.py`         | Check all collections and count the number of records in each.                                                        |
+| `utils/count_repeated_elements.py`   | Count repeated embeddings in each collection.                                                                         |
+| `utils/count_unique_embs.py`         | Count unique embeddings in each collection.                                                                           |
+| `utils/test_choose.py`               | Test searching the collections.                                                                                       |
+| `utils/test_hgs.py`                  | Check how hypergraph search (HGS) retrieves images one-by-one.                                                        |
+| `process_embeddings.py`              | Process embeddings for each image (for each classification model) and store vectors in ChromaDB.                      |
+
 Run any via:
 ```bash
 python3 clickhouse/utils/<script_name>.py
@@ -112,22 +146,25 @@ python3 clickhouse/utils/<script_name>.py
 
 ---
 
-## Training (Adjusting)
-| Script                           | Purpose                                                                                                             |
-|----------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| `adjusting/analysis.py`          | Analyzes a pair (classification model + embeddings model), storing values of N and L (number of neighbors within L) |
-| `adjusting/analysis_multiple.py` | Same as above but handles multiple model pairs, storing values of N and L                                           |
-| `benchmark_performance.py`       | For each image in the training set, computes predicted labels and reports benchmark accuracy                       |
-| `find_best_integral.py`          | Processes analysis results, integrates area under the Confidence Curve, and finds the N that maximizes Normalized Confidence Gain |
-| `store_best_N.py`                | Filters the main CSV to keep only rows for the best N (highest Normalized Confidence Gain)                          |
-| `search_embeddings.py`           | Searches for the 1,000 nearest neighbors (from the ImageNet-1K base set) for each training image embedding         |
-| `plot_integrals.py`              | Plots Normalized adjusted integrals for different model pairs across various N                                      |
-| `plot_analysis_single.py`        | Plots the Normalized Confidence Gain and the Confidence Curves for a single model pair                             |
+## Adjusting (Training)
+
+| Script                               | Purpose                                                                                                               |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `adjusting/analysis.py`              | Analyzes a pair (classification model + embedding model), storing values of N and L (number of neighbors within L).  |
+| `adjusting/analysis_multiple.py`     | Same as above but handles multiple model pairs.                                                                       |
+| `benchmark_performance.py`           | Computes predicted labels for each training set image and reports benchmark accuracy.                                 |
+| `find_best_integral.py`              | Processes analysis results, integrates the area under the Confidence Curve, and finds N that maximizes Normalized Confidence Gain. |
+| `store_best_N.py`                    | Filters the main CSV to keep only rows for the best N.                                                                |
+| `search_embeddings.py`               | Searches for the 1,000 nearest neighbors from the ImageNet-1K base set for each training image embedding.             |
+| `plot_integrals.py`                  | Plots Normalized adjusted integrals for different model pairs across various N.                                       |
+| `plot_analysis_single.py`            | Plots Normalized Confidence Gain and Confidence Curves for a single model pair.                                       |
+
+---
 
 ## Dataset Preparation
 
-- `datasets/resize_server.py` – Iterate through all images and store resized versions (paths are hardcoded in the file).  
-- `datasets/split_train_val.py` – Split the ImageNet-V2 dataset into training/validation sets for further investigation.
+- `datasets/resize_server.py` – Iterate through all images and store resized versions (paths are hardcoded).  
+- `datasets/split_train_val.py` – Split the ImageNet-V2 dataset into training/validation sets.  
 
 Run:
 ```bash
@@ -140,21 +177,20 @@ python3 datasets/split_train_val.py
 ## Inference & Benchmarking
 
 From the project root:
-
 ```bash
 python3 -m inference.benchmark_test
 ```
 
-### Files
 | Script                                    | Purpose                                                                                                                      |
 |-------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| `benchmark_test.py`                       | Calculate predictions for each image in the internal test set, split into three subsets, and save results to CSV.           |
+| `benchmark_test.py`                       | Calculate predictions for each image in the internal test set, split into subsets, and save results to CSV.                 |
 | `benchmark_test_external.py`              | Same as above for the external test set.                                                                                     |
-| `calculate_baseline.py`                   | Calculate the accuracy of models on each subset.                                                                             |
-| `calculate_final_integrals.py`            | Calculate the Normalized Confidence Gain for each subset and model/embedding ensemble.                                       |
-| `final_inference_combination.py`          | Calculate mean accuracy and coverage for the best N model–embedding pairs (determined on training data).                      |
+| `calculate_baseline.py`                   | Calculate accuracy of models on each subset.                                                                                 |
+| `calculate_final_integrals.py`            | Calculate Normalized Confidence Gain for each subset and model/embedding ensemble.                                           |
+| `final_inference_combination.py`          | Calculate mean accuracy and coverage for the best N model–embedding pairs.                                                   |
 | `plot_combination_confidence_curves.py`   | Plot confidence curves for each model with embedding ensembles.                                                              |
-| `search_embeddings_test.py`               | (Add description as needed.)           
+| `search_embeddings_test.py`               | Searches embeddings in the test set (description can be expanded as needed).                                                 |
+
 ---
 
 ## Utility Scripts
@@ -163,8 +199,9 @@ Under `utils/`:
 
 | Script               | Purpose                                                                                          |
 |----------------------|--------------------------------------------------------------------------------------------------|
-| `count_rows.py`      | Calculate the number of rows in a CSV file (filename hardcoded in the script).                  |
-| `get_class_names.py` | Get ImageNet-1K class names from the dataset.           
+| `count_rows.py`      | Calculate the number of rows in a CSV file (filename hardcoded in the script).                   |
+| `get_class_names.py` | Get ImageNet-1K class names from the dataset.                                                     |
+
 Run:
 ```bash
 python3 utils/count_rows.py
@@ -172,9 +209,8 @@ python3 utils/get_class_names.py
 ```
 
 ---
-## Config
-Under `config/`:
-- config.py - the script that contains the names of the folders including the base_dir and other relative paths. 
+
+
 
 ## Project Structure
 
@@ -195,14 +231,14 @@ Under `config/`:
 ├── adjusting/
 │   ├── __init__.py
 │   ├── analysis.py
-│   ├── analysis_mulitple.py
+│   ├── analysis_multiple.py
 │   ├── benchmark_performance.py
 │   ├── calculate_final_integrals.py
 │   ├── find_best_integral.py
 │   ├── plot_analysis_single.py
 │   ├── search_embeddings.py
 │   ├── store_best_N.py
-│   └── plot_intergals.py
+│   └── plot_integrals.py
 ├── inference/
 │   ├── __init__.py
 │   ├── benchmark_test.py
@@ -212,6 +248,11 @@ Under `config/`:
 │   ├── final_inference_combination.py
 │   ├── plot_combination_confidence_curves.py
 │   └── search_embeddings_test.py
+├── orchestrator/
+│   ├── __init__.py
+│   ├── train.py
+│   ├── process_embeddings.py
+│   └── test.py
 ├── utils/
 │   ├── __init__.py
 │   ├── count_rows.py

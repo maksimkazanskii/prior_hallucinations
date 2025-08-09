@@ -2,9 +2,9 @@ from pathlib import Path
 
 # Base directory for all data
 
-BASE_DIR = Path("/Users/maksimkazanskii2/Desktop/prior_data")
+BASE_DIR = Path("/Users/maksimkazanskii2/Desktop/prior_data_test")
 
-COLLECTION_PREFIX = "imagenet_emb_cosine"
+COLLECTION_PREFIX = "imagenet_emb_cosine_test"
 
 DATASET_TEST_EXTERNAL = BASE_DIR / "objectNet/images_resized"
 DATASET_TEST_INTERNAL = BASE_DIR /" imagenet-a-split/validation"
