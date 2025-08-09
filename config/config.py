@@ -2,14 +2,15 @@ from pathlib import Path
 
 # Base directory for all data
 
-BASE_DIR = Path("/Users/maksimkazanskii2/Desktop/prior_data_test")
+BASE_DIR = Path("/Users/maksimkazanskii2/Desktop/priora_data_exp")
 
 COLLECTION_PREFIX = "imagenet_emb_cosine_test"
 
 DATASET_TEST_EXTERNAL = BASE_DIR / "objectNet/images_resized"
 DATASET_TEST_INTERNAL = BASE_DIR /" imagenet-a-split/validation"
 
-IMAGENET_DIR = BASE_DIR /"imageNetV2"
+IMAGENET_DIR = BASE_DIR / "imageNetV2"
+IMAGENET_DATA_DIR = BASE_DIR / "imageNetV2/data"
 OBJECTNET_TO_IMAGENET = BASE_DIR / "objectNet/classes/mappings/folder_to_objectnet_label.json"
 CLASS_DIR_IMAGENET = BASE_DIR / "objectNet/classes/mappings/imagenet_labels.json"
 IMAGE_ID_WHITELIST = BASE_DIR / "objectNet/predictions_test/external_data/clean_ids.csv"

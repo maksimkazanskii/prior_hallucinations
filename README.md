@@ -3,23 +3,21 @@
 ---
 
 ## Table of Contents
-
 1. [Overview](#overview)  
 2. [Models](#models)  
    - [Classification Models](#classification-models)  
-   - [Embedding Models](#embedding-models)
-4. [Quickstart + Orchestrators]
-4. [ClickHouse + ChromaDB](#clickhouse--chromadb)  
-5. [Embedding Storage (ClickHouse + Chroma)](#embedding-storage-clickhouse--chroma)  
-6. [Dataset Preparation](#dataset-preparation)  
-
-7. [Adjusting (Training)](#adjusting-training)  
-8. [Inference & Benchmarking](#inference--benchmarking)  
-9. [Utility Scripts](#utility-scripts)  
-10. [Config](#config)  
-11. [Project Structure](#project-structure)  
-12. [License & Acknowledgements](#license--acknowledgements)  
-
+   - [Embedding Models](#embedding-models)  
+3. [Quickstart](#quickstart-or)  
+4. [Orchestrators](#orchestrators)  
+5. [ClickHouse + ChromaDB](#clickhouse--chromadb)  
+6. [Embedding Storage (ClickHouse + Chroma)](#embedding-storage-clickhouse--chroma)  
+7. [Dataset Preparation](#dataset-preparation)  
+8. [Adjusting (Training)](#adjusting-training)  
+9. [Inference & Benchmarking](#inference--benchmarking)  
+10. [Utility Scripts](#utility-scripts)  
+11. [Config](#config)  
+12. [Project Structure](#project-structure)  
+13. [License & Acknowledgements](#license--acknowledgements)  
 ---
 
 ## Overview
@@ -163,8 +161,20 @@ python3 clickhouse/utils/<script_name>.py
 
 ## Dataset Preparation
 
-- `datasets/resize_server.py` – Iterate through all images and store resized versions (paths are hardcoded).  
+- IMAGENETV2:
+
+Please copy the imageNetV2 and the correponding subfolders to the folder IMAGENET_DATA_DIR and rename the folder to data.
+So in the "data" folder located in the "YOUR_BASE_DIR/imageNetV2/data/" you can find all the subfolders of the original imageNet dataset.
+Please change the names of the folders if necessary in the 
+
+-OBJECTNET:
+Disclaimer: we used the dataset only for final metrics, we did not perform any training or adjusting the parameters.
+
+
+
+-`datasets/resize_server.py` – Iterate through all images and store resized versions (paths are hardcoded).  
 - `datasets/split_train_val.py` – Split the ImageNet-V2 dataset into training/validation sets.  
+
 
 Run:
 ```bash

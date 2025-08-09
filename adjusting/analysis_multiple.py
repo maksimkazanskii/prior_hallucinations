@@ -3,7 +3,7 @@ import numpy as np
 import os
 from collections import defaultdict
 import json
-from config.config import BASE_DIR
+from config.config import BASE_DIR, PREDICTIONS_TRAIN, DISTANCES_TRAIN
 def run_coverage_accuracy_sweep(base_path, N_values=None, L_values=None):
     if N_values is None:
         N_values = list(range(1, 31)) + list(range(40, 1000, 10))
@@ -32,8 +32,8 @@ def run_coverage_accuracy_sweep(base_path, N_values=None, L_values=None):
         for EMBEDDING_MODEL_NAME in EMBEDDING_MODELS:
             print(f"\n== Processing {PREDICTION_MODEL_NAME} with {EMBEDDING_MODEL_NAME} ==")
 
-            predictions_path = f"{base_path}/predictions/{PREDICTION_MODEL_NAME}.csv"
-            similarity_path = f"{base_path}/distances/{EMBEDDING_MODEL_NAME}_cosine_similarities.csv"
+            predictions_path = PREDICTION_TRAIN + PREDICTION_MODEL_NAME +".csv"
+            similarity_path = DISTANCES_TRAIN + EMBEDDING_MODEL_NAME +"_cosine_similarities.csv"
 
             try:
                 print("Loading data...")

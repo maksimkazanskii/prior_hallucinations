@@ -3,15 +3,12 @@ import shutil
 import random
 from tqdm import tqdm
 import json
-from config.config import IMAGENET_DIR
-# Load config
-with open("config/config.json", "r") as f:
-    config = json.load(f)
+from config.config import IMAGENET_DIR, IMAGENET_DATA_DIR
 
-# Define directories
 image_net_dir = IMAGENET_DIR
-source_dir = os.path.join(image_net_dir, "/imagenetv2-matched-frequency-format-val")
-output_dir = os.path.join(image_net_dir, "/split_data")
+source_dir = IMAGENET_DATA_DIR
+output_dir = os.path.join(image_net_dir, "split_data")
+os.makedirs(output_dir, exist_ok=True)
 train_dir = os.path.join(output_dir, "train")
 val_dir = os.path.join(output_dir, "val")
 
@@ -25,6 +22,7 @@ os.makedirs(train_dir, exist_ok=True)
 os.makedirs(val_dir, exist_ok=True)
 
 # Get list of all class folders
+print(source_dir)
 all_classes = [d for d in os.listdir(source_dir) if os.path.isdir(os.path.join(source_dir, d))]
 random.shuffle(all_classes)
 

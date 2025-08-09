@@ -35,9 +35,6 @@ class FilenameLabelDataset(Dataset):
 
 def main():
     # Load config
-    with open("config/config.json", "r") as f:
-        config = json.load(f)
-    base_dir = config['data_folder']
     DATASET_PATH = os.path.join(IMAGENET_DIR,"split_data/train")
     OUTPUT_DIR = PREDICTIONS_TEST_INTERNAL
     os.makedirs(OUTPUT_DIR, exist_ok=True)
