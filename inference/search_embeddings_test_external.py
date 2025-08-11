@@ -9,10 +9,9 @@ from torchvision import transforms
 from torch.utils.data import DataLoader, Dataset
 import timm
 import chromadb
-
+from config.config import COLLECTION_PREFIX
 # === CONFIGURATION ===
 
-COLLECTION_PREFIX = "imagenet_emb_cosine"
 MODELS = {
     "mobilenet_v2": ("mobilenetv2_100", 1000, 224),
     "dinov1_s": ("vit_small_patch16_224_dino", 384, 224),
@@ -28,8 +27,7 @@ DEVICE = (
     else torch.device("cpu")
 )
 
-with open("config/config.json", "r") as f:
-    config = json.load(f)
+
 
 # Load image ID whitelist
 whitelist_path = config['image_id_whitelist']

@@ -85,10 +85,10 @@ dataset = load_dataset("evanarlian/imagenet_1k_resized_256", split="train", stre
 stream = islice(dataset, max_resume_index + 10, None)
 
 ### for the full code comment the following
-FIRST_N = 1300
-resume_indices = {name: 0 for name in MODELS}  # ignore resume; start fresh
-max_resume_index = 0                            # start enumerating at 0
-stream = islice(dataset, 0, FIRST_N)
+#FIRST_N = 1300
+#resume_indices = {name: 0 for name in MODELS}  # ignore resume; start fresh
+#max_resume_index = 0                            # start enumerating at 0
+#stream = islice(dataset, 0, FIRST_N)
 # end of commenting block
 
 

@@ -9,10 +9,9 @@ from torchvision import transforms
 from torch.utils.data import DataLoader, Dataset
 import timm
 import chromadb
-from config.config import BASE_DIR, IMAGENET_DIR,DISTANCES_TRAIN
+from config.config import BASE_DIR, IMAGENET_DIR,DISTANCES_TRAIN, COLLECTION_PREFIX
 # === CONFIGURATION ===
 
-COLLECTION_PREFIX = "imagenet_emb_cosine"
 MODELS = {
     "mobilenet_v2": ("mobilenetv2_100", 1000, 224),
     "dinov1_s": ("vit_small_patch16_224_dino", 384, 224),
@@ -81,7 +80,7 @@ def process_model(model_key, model_name, emb_dim, img_size):
 
     collection = client.get_collection(name=full_collection_name)
 
-    print("🔍 Querying cosine neighbors...")
+    print("Querying cosine neighbors...")
     all_similarities = []
     image_ids = []
 

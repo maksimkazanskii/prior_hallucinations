@@ -1,10 +1,21 @@
 import pandas as pd
 import numpy as np
 import os
+import argparse
 from collections import defaultdict
-import json
 
-def run_coverage_accuracy_best_N(config):
+from config.config import (
+    PREDICTIONS_TEST_INTERNAL,
+    PREDICTIONS_TEST_EXTERNAL,
+    DISTANCES_TEST_INTERNAL,
+    DISTANCES_TEST_EXTERNAL,
+    RESULTS_TRAIN,
+    RESULTS_TEST_INTERNAL,
+    RESULTS_TEST_EXTERNAL,
+)
+
+
+def run_coverage_accuracy_best_N(dataset_type: str):
     L_values = np.round(np.arange(-0.2, 1.001, 0.005), 3)
 
     EMBEDDING_MODELS = {
@@ -25,16 +36,24 @@ def run_coverage_accuracy_best_N(config):
         "deit_base_patch16_224"
     ]
 
+    # Select dataset paths
+    if dataset_type == "EXTERNAL":
+        prediction_test_folder = PREDICTIONS_TEST_EXTERNAL
+        distances_folder = DISTANCES_TEST_EXTERNAL
+        results_test_dir = RESULTS_TEST_EXTERNAL
+    else:  # INTERNAL
+        prediction_test_folder = PREDICTIONS_TEST_INTERNAL
+        distances_folder = DISTANCES_TEST_INTERNAL
+        results_test_dir = RESULTS_TEST_INTERNAL
+
     # Load best N per model/embedding from integrals table
-    integrals_path = os.path.join(config['results_train'],"integrals/integrals_by_model_and_embedding.csv")
-    prediction_test_folder = config['prediction_test_external']
-    distances_folder = config['distances_test_external']
+    integrals_path = os.path.join(RESULTS_TRAIN, "integrals/integrals_by_model_and_embedding.csv")
     df = pd.read_csv(integrals_path)
+    print(df)
     df = df.dropna(subset=['normalized_adjusted', 'N'])
     df['N'] = df['N'].astype(int)
     best_per_model = df.loc[df.groupby(['model', 'emb_model'])['normalized_adjusted'].idxmax()]
     best_per_model = best_per_model[['model', 'emb_model', 'N']].reset_index(drop=True)
-
     best_N_lookup = {(row['model'], row['emb_model']): row['N'] for _, row in best_per_model.iterrows()}
 
     for PREDICTION_MODEL_NAME in PREDICTION_MODELS:
@@ -44,8 +63,8 @@ def run_coverage_accuracy_best_N(config):
                 continue
             best_N = best_N_lookup[key]
             print(f"\n== Processing {PREDICTION_MODEL_NAME} with {EMBEDDING_MODEL_NAME}, best N = {best_N} ==")
-            predictions_path = os.path.join(prediction_test_folder,PREDICTION_MODEL_NAME +".csv")
-            similarity_path = os.path.join(distances_folder,EMBEDDING_MODEL_NAME + "_cosine_similarities.csv")
+            predictions_path = os.path.join(prediction_test_folder, PREDICTION_MODEL_NAME + ".csv")
+            similarity_path = os.path.join(distances_folder, EMBEDDING_MODEL_NAME + "_cosine_similarities.csv")
 
             try:
                 print("Loading data...")
@@ -61,9 +80,11 @@ def run_coverage_accuracy_best_N(config):
                 print(f"Failed to load data for {PREDICTION_MODEL_NAME} and {EMBEDDING_MODEL_NAME}: {e}")
                 continue
 
-            output_dir = os.path.join(config['results_test_external'], "coverage_accuracy_best_N",PREDICTION_MODEL_NAME+"__"+EMBEDDING_MODEL_NAME)
+            output_dir = os.path.join(results_test_dir, "coverage_accuracy_best_N",
+                                      PREDICTION_MODEL_NAME + "__" + EMBEDDING_MODEL_NAME)
             os.makedirs(output_dir, exist_ok=True)
             output_path = f"{output_dir}/coverage_accuracy_best_N.csv"
+            print(output_path)
             if os.path.exists(output_path):
                 os.remove(output_path)
                 print(f"Cleared previous output file: {output_path}")
@@ -124,7 +145,18 @@ def run_coverage_accuracy_best_N(config):
 
     print("\nAll model-embedding pairs completed.")
 
+
 if __name__ == '__main__':
-    with open("config/config.json", "r") as f:
-        config = json.load(f)
-    run_coverage_accuracy_best_N(config)
+    parser = argparse.ArgumentParser(
+        description="Run coverage/accuracy evaluation for INTERNAL or EXTERNAL datasets."
+    )
+    parser.add_argument(
+        "dataset_type",
+        nargs="?",
+        default="INTERNAL",
+        choices=["INTERNAL", "EXTERNAL"],
+        help="Dataset type to process (default: INTERNAL)"
+    )
+    args = parser.parse_args()
+
+    run_coverage_accuracy_best_N(args.dataset_type)

@@ -15,7 +15,7 @@ import pandas as pd
 import torch.nn.functional as F
 from PIL import Image
 
-from config.config import PREDICTIONS_TEST_INTERNAL, IMAGENET_DIR
+from config.config import PREDICTIONS_TRAIN, IMAGENET_DIR
 
 
 class FilenameLabelDataset(Dataset):
@@ -36,7 +36,7 @@ class FilenameLabelDataset(Dataset):
 def main():
     # Load config
     DATASET_PATH = os.path.join(IMAGENET_DIR,"split_data/train")
-    OUTPUT_DIR = PREDICTIONS_TEST_INTERNAL
+    OUTPUT_DIR = PREDICTIONS_TRAIN
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     # Set device

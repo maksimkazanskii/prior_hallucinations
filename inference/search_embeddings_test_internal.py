@@ -9,10 +9,10 @@ from torchvision import transforms
 from torch.utils.data import DataLoader, Dataset
 import timm
 import chromadb
-from config.config import BASE_DIR, DATASET_TEST_INTERNAL, DISTANCES_TEST_INTERNAL
+from config.config import BASE_DIR, DATASET_TEST_INTERNAL, DISTANCES_TEST_INTERNAL, COLLECTION_PREFIX
 # === CONFIGURATION ===
 
-COLLECTION_PREFIX = "imagenet_emb_cosine"
+
 MODELS = {
     "mobilenet_v2": ("mobilenetv2_100", 1000, 224),
     "dinov1_s": ("vit_small_patch16_224_dino", 384, 224),

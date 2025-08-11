@@ -1,8 +1,19 @@
 import pandas as pd
 import numpy as np
 import os
+import argparse
 from collections import defaultdict
-from config.config import BASE_DIR
+from config.config import (
+    BASE_DIR,
+    PREDICTIONS_TEST_INTERNAL,
+    PREDICTIONS_TEST_EXTERNAL,
+    DISTANCES_TEST_INTERNAL,
+    DISTANCES_TEST_EXTERNAL,
+    RESULTS_TEST_INTERNAL,
+    RESULTS_TEST_EXTERNAL,
+    COMBINATION_EXTERNAL_TEST,
+    COMBINATION_INTERNAL_TEST
+)
 
 PREDICTION_MODELS = [
     "resnet50",
@@ -41,20 +52,36 @@ TABLE_DATA = {
 }
 
 def find_l_for_coverage(train_df, target_coverage):
+    # smallest L that reaches the target coverage
     df = train_df.sort_values(by="L")
     for l_val in df["L"].unique():
         cov = df[df["L"] == l_val]["coverage"].max()
-        if cov < target_coverage:
+        if cov >= target_coverage:
             return l_val
+    # fallback: if no L reaches target, return the largest L (or None if you prefer to skip)
     return None
 
-def run_modelwise_confident_combination(base_path):
+def run_modelwise_confident_combination(dataset_type: str):
     print("=== Starting model-wise evaluation ===")
+
+    # Pick paths based on dataset type
+    if dataset_type == "EXTERNAL":
+        predictions_dir = PREDICTIONS_TEST_EXTERNAL
+        distances_dir = DISTANCES_TEST_EXTERNAL
+        results_dir = RESULTS_TEST_EXTERNAL
+        combo_dir = COMBINATION_EXTERNAL_TEST
+    else:  # INTERNAL
+        predictions_dir = PREDICTIONS_TEST_INTERNAL
+        distances_dir = DISTANCES_TEST_INTERNAL
+        results_dir = RESULTS_TEST_INTERNAL
+        combo_dir =  COMBINATION_INTERNAL_TEST
+
     all_results = []
 
+    # Load predictions for all models
     pred_dfs = {}
     for model in PREDICTION_MODELS:
-        pred_path = f"{base_path}/predictions_test/external_data/{model}.csv"
+        pred_path = os.path.join(predictions_dir, model + ".csv")
         pred_df = pd.read_csv(pred_path, sep=None, engine="python")
         pred_df.columns = pred_df.columns.str.strip()
         pred_df.set_index("image_id", inplace=True)
@@ -76,7 +103,8 @@ def run_modelwise_confident_combination(base_path):
         threshold_lookup = {}
         for emb_name, (best_n, _) in sorted_embeddings:
             disk_name = EMBEDDING_DISK_NAME_MAP[emb_name]
-            result_path = f"{base_path}/results_test_external/coverage_accuracy_best_N/{model}__{disk_name}/coverage_accuracy_best_N.csv"
+            result_path = os.path.join(results_dir, "coverage_accuracy_best_N",
+                                       model + "__" + disk_name, "coverage_accuracy_best_N.csv")
             if not os.path.exists(result_path):
                 continue
             df = pd.read_csv(result_path)
@@ -92,7 +120,7 @@ def run_modelwise_confident_combination(base_path):
         sim_dfs = {}
         for embed in used_embeddings:
             disk_name = EMBEDDING_DISK_NAME_MAP[embed]
-            sim_path = f"{base_path}/distances_test/external/{disk_name}_cosine_similarities.csv"
+            sim_path = os.path.join(distances_dir, disk_name + "_cosine_similarities.csv")
             if os.path.exists(sim_path):
                 df = pd.read_csv(sim_path, index_col=0)
                 df.index = df.index.astype(str).str.strip()
@@ -153,10 +181,25 @@ def run_modelwise_confident_combination(base_path):
                 "std_subset_coverage": std_cov
             })
 
-            # Save final results to CSV
+    # Save results
+    output_dir = os.path.join(results_dir, combo_dir)
+    os.makedirs(output_dir, exist_ok=True)
     results_df = pd.DataFrame(all_results)
-    results_df.to_csv(os.path.join(base_path, "results_test_external/combination_external_test/final_modelwise_coverage_accuracy_results.csv"), index=False)
-    print(f"\nResults saved to {os.path.join(base_path, 'final_modelwise_coverage_accuracy_results.csv')}")
+    results_df.to_csv(os.path.join(output_dir, "final_modelwise_coverage_accuracy_results.csv"), index=False)
+    print(f"\nResults saved to {os.path.join(output_dir, 'final_modelwise_coverage_accuracy_results.csv')}")
+
+
 if __name__ == '__main__':
-    base_dir = BASE_DIR
-    run_modelwise_confident_combination(base_dir)
+    parser = argparse.ArgumentParser(
+        description="Run model-wise confident combination evaluation for INTERNAL/EXTERNAL datasets."
+    )
+    parser.add_argument(
+        "dataset_type",
+        nargs="?",
+        default="INTERNAL",
+        choices=["INTERNAL", "EXTERNAL"],
+        help="Dataset type: INTERNAL or EXTERNAL (default: INTERNAL)"
+    )
+    args = parser.parse_args()
+
+    run_modelwise_confident_combination(args.dataset_type)

@@ -10,17 +10,19 @@ import timm
 import pandas as pd
 import random
 from collections import defaultdict
-from config.config import DATASET_TEST_EXTERNAL, PREDICTIONS_TEST_INTERNAL
+from config.config import  DATASET_TEST_INTERNAL, PREDICTIONS_TEST_INTERNAL
 from pathlib import Path
 
-class FilenameLabelDataset(Dataset):
+class FilenameLabelDataset(torch.utils.data.Dataset):
     def __init__(self, samples, subset_dict, transform=None):
-        self.samples = samples  # List of (path, label)
-        self.subset_dict = subset_dict
+        # samples: list of (path, int_label)
+        self.samples = list(samples)
+        self.subset_dict = dict(subset_dict)
         self.transform = transform
 
     def __len__(self):
-        return len(self.samples)
+        # must return an int
+        return int(len(self.samples))
 
     def __getitem__(self, idx):
         path, label = self.samples[idx]
@@ -28,11 +30,13 @@ class FilenameLabelDataset(Dataset):
         image = Image.open(path).convert("RGB")
         if self.transform:
             image = self.transform(image)
+        # ensure tensor long
+        label = torch.tensor(int(label), dtype=torch.long)
         return image, label, subset
 
 def main():
 
-    DATASET_PATH = DATASET_TEST_EXTERNAL
+    DATASET_PATH = DATASET_TEST_INTERNAL
     OUTPUT_DIR = PREDICTIONS_TEST_INTERNAL
 
     # make sure the directory exists
@@ -69,7 +73,7 @@ def main():
         filename = os.path.basename(path)
 
         try:
-            label = filename.split("_")[0]
+            label = int(filename.split("_")[0])
             label_to_paths[label].append(path)
         except ValueError:
             print(f"Skipping file with unexpected name format: {filename}")
@@ -87,7 +91,6 @@ def main():
         for path in label_to_paths[label]:
             subset_dict[os.path.basename(path)] = subset_name
 
-    # Build samples
     corrected_samples = []
     image_ids = []
     for path in all_image_paths:
@@ -99,11 +102,9 @@ def main():
         except ValueError:
             print(f"Skipping file with unexpected name format: {filename}")
 
-    # Dataset and loader
     dataset = FilenameLabelDataset(corrected_samples, subset_dict, transform=transform)
     dataloader = DataLoader(dataset, batch_size=64, shuffle=False, num_workers=4)
 
-    # Models to evaluate
     model_specs = {
         "deit_tiny_patch16_224": lambda: timm.create_model('deit_tiny_patch16_224', pretrained=True),
         "deit_small_patch16_224": lambda: timm.create_model('deit_small_patch16_224', pretrained=True),
@@ -132,6 +133,7 @@ def main():
         with torch.no_grad():
             for images, labels, batch_subsets in tqdm(dataloader, desc=f"{model_name}"):
                 images = images.to(device)
+
                 labels = labels.to(device)
 
                 logits = model(images)

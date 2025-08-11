@@ -7,7 +7,7 @@ from scipy.integrate import quad
 
 import matplotlib.pyplot as plt
 
-from config.config import PREDICTIONS_TRAIN
+from config.config import PREDICTIONS_TRAIN, RESULTS_TRAIN
 
 # ===========================
 # Step 1: Setup
@@ -31,7 +31,7 @@ EMBEDDING_MODELS = {
 PREDICTION_MODELS = list(BENCHMARK_ACCURACY.keys())
 
 # Output
-output_dir = os.path.join(base_dir, "results/integrals")
+output_dir = os.path.join(RESULTS_TRAIN, "integrals")
 os.makedirs(output_dir, exist_ok=True)
 output_path = os.path.join(output_dir, "integrals_by_model_and_embedding.csv")
 
@@ -44,8 +44,8 @@ all_results = []
 for pred_model in PREDICTION_MODELS:
     for emb_key, emb_model in EMBEDDING_MODELS.items():
         file_path = os.path.join(
-            base_dir,
-            "results/coverage_accuracy",
+            RESULTS_TRAIN,
+            "coverage_accuracy",
             f"{pred_model}__{emb_key}/coverage_accuracy_sweep.csv"
         )
 

@@ -95,14 +95,12 @@ All orchestrators are located in the `orchestrator/` directory.
 ```bash
 python3 orchestrator/process_embeddings.py
 ```
-
-| Script                               | Purpose                                                                                                                       |
-|--------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Script                               | Purpose                                                                                                                                                                                                            |
+|--------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `orchestrator/process_embeddings.py` | Generates and stores embeddings for the **original training dataset** using the selected classification–embedding model pairs. See the [ClickHouse + ChromaDB](#clickhouse--chromadb) section for storage details. |
-| `orchestrator/train.py`              | Runs the training/adjustment pipeline to determine the optimal value of **N** that maximizes *Normalized Confidence Gain*. See the [Adjusting (Training)](#adjusting-training) section for details. |
-| `orchestrator/test.py`               | Executes the inference and evaluation pipeline, calculating performance metrics on the test set. See the Inference & Benchmarking section for details. |
-
-
+| `orchestrator/train.py`              | Runs the training/adjustment pipeline to determine the optimal value of **N** that maximizes *Normalized Confidence Gain*. See the [Adjusting (Training)](#adjusting-training) section for details.                |
+| `orchestrator/test_internal.py`      | Executes the inference and evaluation pipeline, calculating performance metrics on the internal test set. See the [Inference & Benchmarking](#inference--benchmarking) section for details.                      |
+| `orchestrator/test_external.py`      | Executes the inference and evaluation pipeline, calculating performance metrics on the external test set. See the [Inference & Benchmarking](#inference--benchmarking) section for details.                      |
 ## ClickHouse + ChromaDB
 
 ### Installing ChromaDB
@@ -161,20 +159,30 @@ python3 clickhouse/utils/<script_name>.py
 
 ## Dataset Preparation
 
-- IMAGENETV2:
+### IMAGENETV2  
+1. Copy the **ImageNetV2** dataset and its corresponding subfolders to the folder `IMAGENET_DATA_DIR`, and rename it to `data`.  
+2. More details on the dataset can be found [here](https://imagenetv2.org/).  
+3. In the `data` folder located at `YOUR_BASE_DIR/imageNetV2/data/`, you should have all subfolders from the original ImageNet dataset.  
+4. If necessary, rename folders to match the required structure.
 
-Please copy the imageNetV2 and the correponding subfolders to the folder IMAGENET_DATA_DIR and rename the folder to data.
-So in the "data" folder located in the "YOUR_BASE_DIR/imageNetV2/data/" you can find all the subfolders of the original imageNet dataset.
-Please change the names of the folders if necessary in the 
+---
 
--OBJECTNET:
-Disclaimer: we used the dataset only for final metrics, we did not perform any training or adjusting the parameters.
+### OBJECTNET  
+> **Disclaimer:** The dataset was only used for final metrics. No training or parameter tuning was performed.  
 
+1. Download the dataset from the original link.  
+2. Resize the images using the script `datasets_utils/resize_server.py`.  
+3. Store the processed data in `DATASET_EXTERNAL` following the preprocessing instructions in the script.  
 
+---
 
--`datasets/resize_server.py` – Iterate through all images and store resized versions (paths are hardcoded).  
-- `datasets/split_train_val.py` – Split the ImageNet-V2 dataset into training/validation sets.  
+### Helper Scripts for Test Sets  
+> **Note:** File paths are **hardcoded** in the `resize_server.py` script.
 
+| Filepath                     | Description                                                              |
+|------------------------------|--------------------------------------------------------------------------|
+| `datasets/resize_server.py`  | Iterates through all images and stores resized versions (hardcoded paths) |
+| `datasets/split_train_val.py`| Splits the ImageNet-V2 dataset into training and validation sets          |
 
 Run:
 ```bash
@@ -191,18 +199,23 @@ From the project root:
 python3 -m inference.benchmark_test
 ```
 
-| Script                                    | Purpose                                                                                                                      |
-|-------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| `benchmark_test.py`                       | Calculate predictions for each image in the internal test set, split into subsets, and save results to CSV.                 |
-| `benchmark_test_external.py`              | Same as above for the external test set.                                                                                     |
-| `calculate_baseline.py`                   | Calculate accuracy of models on each subset.                                                                                 |
-| `calculate_final_integrals.py`            | Calculate Normalized Confidence Gain for each subset and model/embedding ensemble.                                           |
-| `final_inference_combination.py`          | Calculate mean accuracy and coverage for the best N model–embedding pairs.                                                   |
-| `plot_combination_confidence_curves.py`   | Plot confidence curves for each model with embedding ensembles.                                                              |
-| `search_embeddings_test.py`               | Searches embeddings in the test set (description can be expanded as needed).                                                 |
+| Script                                    | Arguments            | Purpose                                                                                                                      |
+|-------------------------------------------|----------------------|------------------------------------------------------------------------------------------------------------------------------|
+| `benchmark_test.py`                       | –                    | Calculate predictions for each image in the internal test set, split into subsets, and save results to CSV.                 |
+| `benchmark_test_internal.py`              | –                    | Same as `benchmark_test.py` but for the internal configuration/testing.                                                      |
+| `benchmark_test_external.py`              | –                    | Same as above for the external test set.                                                                                     |
+| `search_embeddings_test_internal.py`      | –                    | Search embeddings in the internal test set.                                                                                  |
+| `search_embeddings_test.py`               | –                    | Searches embeddings in the test set (description can be expanded as needed).                                                 |
+| `calculate_baseline.py`                   | `INTERNAL`           | Calculate accuracy of models on each subset.                                                                                 |
+| `calculate_final_integrals.py`            | `INTERNAL`           | Calculate Normalized Confidence Gain for each subset and model/embedding ensemble.                                           |
+| `final_inference_combination.py`          | `INTERNAL`           | Calculate mean accuracy and coverage for the best N model–embedding pairs.                                                   |
+| `inference_test.py`                       | `INTERNAL`           | Run inference tests with the internal configuration.                                                                         |
+| `plot_combination_confidence_curves.py`   | `INTERNAL`           | Plot confidence curves for each model with embedding ensembles.                                                              |
 
----
-
+The argumenrs could be 'INTERNAL' or 'EXTERNAL' depending on the dataset you want to evaluate;
+'INTERNAL' -> ImageNetV2 (validation);
+'EXTERNAL' -> ObjectNet
+--
 ## Utility Scripts
 
 Under `utils/`:
@@ -277,6 +290,6 @@ python3 utils/get_class_names.py
 
 ---
 
-## License & Acknowledgements
-
-Licensed under the MIT License.  
+© [2025] [Maksim Kazanskii].  
+This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).  
+You are free to share and adapt the material for any purpose, even commercially, provided that appropriate credit is given, a link to the license is included, and any changes made are indicated.

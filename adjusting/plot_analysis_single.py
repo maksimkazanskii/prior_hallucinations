@@ -119,10 +119,7 @@ def plot_single_N_with_fill(df, chosen_N, value_threshold, save_path):
 
 
 
-# === Load config ===
-with open("config/config.json", "r") as f:
-    config = json.load(f)
-base_dir = config["data_folder"]
+
 
 # === Parameters ===
 model = "resnet101"
