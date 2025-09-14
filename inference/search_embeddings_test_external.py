@@ -9,7 +9,8 @@ from torchvision import transforms
 from torch.utils.data import DataLoader, Dataset
 import timm
 import chromadb
-from config.config import COLLECTION_PREFIX
+from config.config import BASE_DIR, COLLECTION_PREFIX, IMAGE_ID_WHITELIST, DATASET_TEST_EXTERNAL, DISTANCES_TEST_EXTERNAL
+
 # === CONFIGURATION ===
 
 MODELS = {
@@ -27,17 +28,17 @@ DEVICE = (
     else torch.device("cpu")
 )
 
-
-
 # Load image ID whitelist
-whitelist_path = config['image_id_whitelist']
+
+whitelist_path = IMAGE_ID_WHITELIST
 whitelist_df = pd.read_csv(whitelist_path)
 whitelist_ids = set(whitelist_df['image_id'].astype(str))
 
 # Define directories
-base_dir = config['data_folder']
-DATASET_PATH = config['dataset_test_external']
-CSV_SAVE_DIR = config['distances_test_external']
+
+base_dir = BASE_DIR
+DATASET_PATH = DATASET_TEST_EXTERNAL
+CSV_SAVE_DIR = DISTANCES_TEST_EXTERNAL
 os.makedirs(CSV_SAVE_DIR, exist_ok=True)
 client = chromadb.HttpClient(host="localhost", port=8010)
 

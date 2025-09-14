@@ -13,6 +13,6 @@ def count_rows(file_path):
 
 # Пример использования
 if __name__ == '__main__':
-    file_path = '/Users/maksimkazanskii2/Desktop/prior_data/predictions/resnet50.csv'
+    file_path = '/Users/SOME_USER/Desktop/prior_data/predictions/resnet50.csv'
     num_rows = count_rows(file_path)
     print(f'Number of rows: {num_rows}')

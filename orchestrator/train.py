@@ -83,10 +83,9 @@ except Exception as e:
 
 # Build absolute script paths from the project root
 SCRIPTS = [
-    #project_root / "datasets_utils" / "split_train_val.py",
-    #project_root / "adjusting" / "benchmark_performance.py",
-    #project_root / "adjusting" / "search_embeddings.py",
-    #project_root / "adjusting" / "analysis.py",
+    project_root / "datasets_utils" / "split_train_val.py",
+    project_root / "adjusting" / "benchmark_performance.py",
+    project_root / "adjusting" / "search_embeddings.py",
     project_root / "adjusting" / "analysis_multiple.py",
     project_root / "adjusting" / "find_best_integral.py",
     project_root / "adjusting" / "store_best_N.py",

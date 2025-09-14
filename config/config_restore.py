@@ -2,7 +2,7 @@ from pathlib import Path
 
 # Base directory for all data
 
-BASE_DIR = Path("/Users/maksimkazanskii2/Desktop/prior_data")
+BASE_DIR = Path("/Users/SOME_USER/Desktop/prior_data")
 
 COLLECTION_PREFIX = "imagenet_emb_cosine"
 

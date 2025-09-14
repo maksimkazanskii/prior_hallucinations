@@ -57,7 +57,7 @@ This repository provides:
 
 1. **Clone the repository**  
    ```bash
-   git clone https://github.com/maksimkazanskii/prior_hallucinations
+   git clone https://github.com/SOME_USER/prior_hallucinations
    cd your-repo
    ```
 
@@ -290,6 +290,6 @@ python3 utils/get_class_names.py
 
 ---
 
-© [2025] [Maksim Kazanskii].  
+© [2025] [SOME_USER].  
 This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).  
 You are free to share and adapt the material for any purpose, even commercially, provided that appropriate credit is given, a link to the license is included, and any changes made are indicated.

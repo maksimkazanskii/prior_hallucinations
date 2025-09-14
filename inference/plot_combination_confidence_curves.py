@@ -28,6 +28,9 @@ def main(dataset_type: str):
         results_root = RESULTS_TEST_INTERNAL
         combo_dirname = "combination_internal_test"
 
+    target_dir = os.path.join(results_root, combo_dirname)
+    os.makedirs(target_dir, exist_ok=True)
+
     # === Define paths ===
     csv_path = os.path.join(results_root, combo_dirname, "final_modelwise_coverage_accuracy_results.csv")
     output_dir = os.path.join(results_root, "plot_combinations_rectangles_colored")
@@ -96,7 +99,7 @@ def main(dataset_type: str):
         ax.set_ylabel("Mean Accuracy")
         ax.set_title(f"Accuracy vs Coverage: {model_name}")
         ax.set_xlim(left=model_df["mean_subset_coverage"].min() - 0.02, right=1.0)
-        ax.set_ylim(bottom=0.15)
+        ax.set_ylim(bottom=0.55)
         ax.grid(True, linestyle=":", linewidth=0.8)
         ax.tick_params(axis='both', which='major', labelsize=12)
 
@@ -112,7 +115,8 @@ def main(dataset_type: str):
 
         fig.tight_layout()
 
-        safe_name = f"{model_name}_accuracy_vs_coverage".replace("/", "_")
+        # === Save with dataset suffix ===
+        safe_name = f"{model_name}_accuracy_vs_coverage_{dataset_type}".replace("/", "_")
         save_path = os.path.join(output_dir, f"{safe_name}.png")
         fig.savefig(save_path, dpi=300)
         plt.close(fig)

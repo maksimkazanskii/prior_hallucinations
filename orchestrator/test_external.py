@@ -72,13 +72,16 @@ except Exception as e:
 
 
 SCRIPTS = [
-    (project_root / "inference" / "benchmark_test_external.py", []),
-    (project_root / "inference" / "search_embeddings_test_external.py", []),
-    (project_root / "inference" / "calculate_baseline.py", ["EXTERNAL"]),
-    (project_root / "inference" / "inference_test.py", ["EXTERNAL"]),
-    (project_root / "inference" / "calculate_final_integrals.py", ["EXTERNAL"]),
-    (project_root / "inference" / "final_inference_combination.py", ["EXTERNAL"]),
-    (project_root / "inference" / "plot_combination_confidence_curves.py", ["EXTERNAL"]),
+    #(project_root / "inference" / "benchmark_test_external.py", []),
+    #(project_root / "inference" / "search_embeddings_test_external.py", []),
+    #(project_root / "inference" / "calculate_baseline.py", ["EXTERNAL"]),
+    #(project_root / "inference" / "inference_test.py", ["EXTERNAL"]),
+    #(project_root / "inference" / "calculate_final_integrals.py", ["EXTERNAL"]),
+    #(project_root / "inference" / "final_inference_combination.py", ["EXTERNAL"]),
+    #(project_root / "inference" / "plot_combination_confidence_curves.py", ["EXTERNAL"]),
+    #(project_root / "inference" / "calculate_combinations_acc_coverage.py", ["EXTERNAL"]),
+    #(project_root / "inference" / "calculate_combination_subset_integrals.py", ["EXTERNAL"]),
+    (project_root / "inference" / "plot_best.py", ["EXTERNAL"]),
 ]
 
 

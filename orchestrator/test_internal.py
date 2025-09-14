@@ -79,6 +79,9 @@ SCRIPTS = [
     (project_root / "inference" / "calculate_final_integrals.py", ["INTERNAL"]),
     (project_root / "inference" / "final_inference_combination.py", ["INTERNAL"]),
     (project_root / "inference" / "plot_combination_confidence_curves.py", ["INTERNAL"]),
+    (project_root / "inference" / "calculate_combinations_acc_coverage.py", ["INTERNAL"]),
+    (project_root / "inference" / "calculate_combination_subset_integrals.py", ["INTERNAL"]),
+    (project_root / "inference" / "plot_best.py", ["INTERNAL"]),
 ]
 
 

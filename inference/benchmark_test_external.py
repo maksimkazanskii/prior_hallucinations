@@ -94,7 +94,13 @@ def main():
             continue
         label_to_paths[raw_label].append(path)
 
-    random.seed(42)
+    SEED = 42
+    random.seed(SEED)
+    torch.manual_seed(SEED)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
     all_labels = list(label_to_paths.keys())
     random.shuffle(all_labels)
     subset_dict = {}
@@ -191,7 +197,7 @@ def main():
 
         model_accuracies.append({
             "model_name": model_name,
-            "top1_accuracy": accuracy,
+            "accuracy": accuracy,
         })
 
         df = pd.DataFrame({

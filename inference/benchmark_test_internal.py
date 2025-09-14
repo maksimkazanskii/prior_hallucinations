@@ -79,7 +79,13 @@ def main():
             print(f"Skipping file with unexpected name format: {filename}")
 
     # Shuffle and assign labels to subsets
-    random.seed(42)
+    SEED =42
+    random.seed(SEED)
+    torch.manual_seed(SEED)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
     all_labels = list(label_to_paths.keys())
     random.shuffle(all_labels)
 
